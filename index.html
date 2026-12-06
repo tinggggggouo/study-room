@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#2b2426">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<title>沈教授陪伴式自習室</title>
+<style>
+:root{--ink:#2b2426;--glass:rgba(58,48,50,.68);--line:rgba(236,220,200,.22);--txt:#f1e6d6;--dim:#b9a999;--amber:#e9b872;--pine:#6f8470}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--ink);color:var(--txt);font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;-webkit-user-select:none;user-select:none}
+button,input,select{font:inherit;color:inherit}
+#stage{position:fixed;inset:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+ background:
+  radial-gradient(ellipse 22% 30% at 52% 22%,rgba(233,184,114,.32),transparent 70%),
+  linear-gradient(100deg,rgba(210,200,190,.34) 0,rgba(210,200,190,0) 24%),
+  linear-gradient(180deg,#4a3f40 0,#3a3032 55%,#2b2426 100%)}
+.shelf{position:absolute;right:0;top:0;width:62%;height:70%;opacity:.55;
+ background:repeating-linear-gradient(90deg,#5b4a45 0 14px,#3b302f 14px 19px,#6a5a4e 19px 30px,#2f2627 30px 34px,#7a6a5a 34px 41px,#46392f 41px 47px);
+ -webkit-mask-image:repeating-linear-gradient(180deg,#000 0 22%,transparent 22% 25%);mask-image:repeating-linear-gradient(180deg,#000 0 22%,transparent 22% 25%)}
+.desk{position:absolute;left:0;right:0;bottom:0;height:14%;background:linear-gradient(180deg,transparent,#1f1819 70%)}
+#shen{position:absolute;left:1%;bottom:0;height:94%;cursor:pointer;
+ -webkit-mask-image:linear-gradient(180deg,#000 82%,transparent);mask-image:linear-gradient(180deg,#000 82%,transparent);
+ filter:sepia(.18) saturate(.92) brightness(.96) drop-shadow(0 0 28px rgba(0,0,0,.35))}
+#shen img{height:100%;display:block;pointer-events:none;-webkit-user-drag:none}
+#shen.nudge{animation:nudge .35s}
+@keyframes nudge{40%{transform:translateY(-6px)}}
+.top{position:absolute;top:calc(14px + env(safe-area-inset-top));left:16px;right:16px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+.name{pointer-events:auto;padding:8px 18px;border-radius:999px;background:var(--glass);border:1px solid var(--line);font-size:15px;letter-spacing:.12em}
+.name small{display:block;font-size:10px;color:var(--dim);letter-spacing:.2em}
+.icons{display:flex;gap:10px;pointer-events:auto}
+.ib{height:44px;min-width:44px;padding:0 14px;border-radius:999px;background:var(--glass);border:1px solid var(--line);cursor:pointer;font-size:14px}
+.side{position:absolute;right:3%;top:calc(80px + env(safe-area-inset-top));width:min(33vw,340px);display:flex;flex-direction:column;gap:14px}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:22px;padding:18px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.ring{position:relative;width:min(40vh,200px);aspect-ratio:1;margin:0 auto}
+.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.ring .t{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(32px,5.4vh,46px);letter-spacing:.03em;font-variant-numeric:tabular-nums}
+.status{text-align:center;color:var(--dim);font-size:14px;margin:10px 0}
+.row{display:flex;gap:10px}
+.btn{flex:1;height:46px;border-radius:999px;background:transparent;border:1px solid var(--line);cursor:pointer;font-size:15px}
+.btn.main{background:var(--amber);color:#2b2426;border-color:var(--amber)}
+.fld{width:100%;height:40px;margin-top:10px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.2);-webkit-user-select:text;user-select:text}
+.mini{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--dim)}
+.mini b{color:var(--txt);font-weight:500;font-size:17px}
+.card.compact .ring{width:96px}.card.compact .ring .t{font-size:22px}
+.card.compact .more,.card.compact .status{display:none}
+.card.compact .row{margin-top:10px}
+#fold{display:block;margin:10px auto 0;background:none;border:0;color:var(--dim);cursor:pointer;font-size:13px;padding:6px 14px}
+#bubble{position:absolute;left:4%;bottom:calc(11% + env(safe-area-inset-bottom));max-width:min(46vw,420px);display:flex;gap:12px;align-items:center;
+ padding:12px 20px;border-radius:22px;background:rgba(238,228,214,.92);color:#2b2426;font-size:16px;line-height:1.55;opacity:0;transform:translateY(6px);transition:.5s;pointer-events:none}
+#bubble.on{opacity:1;transform:none}
+#bubble i{flex:none;width:34px;height:34px;border-radius:50%;background:#2b2426 url(assets/icon-192.png) center/cover}
+#cat{position:absolute;right:5%;bottom:5%;width:min(17vw,150px);cursor:pointer}
+#cat.stretch{animation:st 1.2s}
+@keyframes st{40%{transform:scaleX(1.12) scaleY(.92)}}
+.z{position:absolute;right:8%;top:-4px;color:var(--dim);font-size:15px;animation:zz 3s infinite}
+@keyframes zz{50%{transform:translateY(-8px);opacity:.3}}
+.sheet{position:absolute;top:0;bottom:0;right:0;width:min(86vw,380px);padding:calc(20px + env(safe-area-inset-top)) 20px 20px;background:rgba(36,29,31,.96);border-left:1px solid var(--line);transform:translateX(105%);transition:.35s;overflow:auto;z-index:5}
+.sheet.on{transform:none}
+.sheet h2{margin:0 0 14px;font-weight:500;font-size:20px}
+.sheet h3{margin:20px 0 8px;font-weight:500;font-size:14px;color:var(--dim)}
+.bars{display:flex;gap:8px;align-items:flex-end;height:90px}
+.bars div{flex:1;text-align:center;font-size:11px;color:var(--dim)}
+.bars span{display:block;background:var(--amber);border-radius:6px 6px 0 0;min-height:3px;margin-bottom:4px}
+.note{padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.set{display:flex;justify-content:space-between;align-items:center;padding:10px 0;font-size:15px}
+#pad{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88vw,360px);z-index:6;display:none}
+#pad.on{display:block}
+#pad .fld{margin:0 0 10px;-webkit-user-select:text}
+@media (orientation:portrait){
+ #shen{left:50%;transform:translateX(-50%);height:56%;top:calc(60px + env(safe-area-inset-top));bottom:auto}
+ #shen.nudge{animation:none}
+ .shelf{width:100%;height:45%}
+ .side{right:4%;left:4%;width:auto;top:auto;bottom:calc(2% + env(safe-area-inset-bottom))}
+ #bubble{left:6%;right:6%;max-width:none;bottom:auto;top:calc(56% + 40px)}
+ #cat{right:6%;bottom:auto;top:calc(56% - 70px);width:110px}
+ .card .ring{width:150px}.card.compact .ring{width:80px}
+ #stats{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage">
+ <div class="shelf"></div><div class="desk"></div>
+ <div id="shen"><img src="assets/shen.png" alt="沈時序"></div>
+ <div class="top">
+  <div class="name">沈時序<small>Shen Shixu</small></div>
+  <div class="icons"><button class="ib" id="bSnd">音效 開</button><button class="ib" id="bRec">紀錄</button><button class="ib" id="bSet">設定</button></div>
+ </div>
+ <div class="side">
+  <div class="card" id="tcard">
+   <div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="2.5"/><circle id="arc" cx="50" cy="50" r="46" fill="none" stroke="#e9b872" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="0"/></svg><div class="t" id="time">25:00</div></div>
+   <div class="status" id="status">準備開始</div>
+   <div class="row"><button class="btn main" id="bGo">開始</button><button class="btn" id="bReset">重設</button></div>
+   <div class="more">
+    <div class="row"><button class="btn" id="bNote" style="margin-top:10px">記下念頭</button><button class="btn" id="bRefocus" style="margin-top:10px;display:none">重新專注</button></div>
+    <input class="fld" id="subject" placeholder="現在讀的科目" maxlength="20">
+    <input class="fld" id="task" placeholder="這一輪的目標" maxlength="30">
+   </div>
+   <button id="fold">收合</button>
+  </div>
+  <div class="card" id="stats"><div class="mini">今日<b id="today">0m</b></div><div class="mini" style="margin-top:8px">本週<b id="week">0m</b></div></div>
+ </div>
+ <div id="bubble"><i></i><span id="btxt"></span></div>
+ <div id="cat"><span class="z">z z</span>
+  <svg viewBox="0 0 150 90"><ellipse cx="72" cy="62" rx="58" ry="24" fill="#2f2829"/><ellipse cx="108" cy="58" rx="20" ry="13" fill="#e8dccb"/><circle cx="40" cy="50" r="22" fill="#3a3032"/><path d="M22 36l4-18 14 10zM58 36l-2-18-14 10z" fill="#3a3032"/><ellipse cx="40" cy="56" rx="12" ry="9" fill="#e8dccb"/><path d="M30 50q4 3 8 0M44 50q4 3 8 0" stroke="#1d1718" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="29" cy="58" r="3.5" fill="#d99a96" opacity=".7"/><circle cx="52" cy="58" r="3.5" fill="#d99a96" opacity=".7"/><path d="M126 66q18-2 14-20" stroke="#2f2829" stroke-width="7" fill="none" stroke-linecap="round"/></svg>
+ </div>
+ <div class="sheet" id="rec"><h2>學習紀錄</h2>
+  <div class="mini">今日<b id="r1"></b></div><div class="mini" style="margin-top:8px">本週<b id="r2"></b></div>
+  <h3>最近七天</h3><div class="bars" id="bars"></div>
+  <h3>分心便條</h3><div id="notes"></div>
+  <button class="btn" id="clrN" style="margin-top:14px;width:100%">清空便條</button>
+  <button class="btn" data-close style="margin-top:10px;width:100%">關閉</button></div>
+ <div class="sheet" id="set"><h2>設定</h2>
+  <div class="set">專注時間（分鐘）<select id="dur" class="fld" style="width:90px;margin:0"><option>15</option><option selected>25</option><option>45</option><option>60</option></select></div>
+  <div class="set">音量<input type="range" id="vol" min="0" max="1" step=".05" value=".5"></div>
+  <div class="set">文字提醒<select id="rem" class="fld" style="width:110px;margin:0"><option value="0">關閉</option><option value="10">每 10 分</option><option value="15" selected>每 15 分</option><option value="25">每 25 分</option></select></div>
+  <button class="btn" data-close style="margin-top:20px;width:100%">關閉</button></div>
+ <div class="card" id="pad"><input class="fld" id="nin" placeholder="剛剛想到什麼？" maxlength="60"><div class="row"><button class="btn main" id="nSave">記下來</button><button class="btn" id="nX">取消</button></div></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const L={
+ idle:["來了？先坐。想從哪一科開始，慢慢來。","今天的進度，等你開口我就陪著。","我把書按大小排好了，你放心看。(´▽`)"],
+ focus:["我在旁邊，不用管我。","這題卡住了就先標起來，繼續往下。","字太小就把檯燈拉近一點。","呼吸慢一點，你做得到的。"],
+ pause:["休息一下也沒關係。","喝點水，別太累了。","去伸個懶腰，我替你看著時間。"],
+ done:["這一輪完成了，辛苦。去倒杯水吧。","很好。記得讓眼睛離開書面一下。","今天的你，比昨天多撐了一會兒。(*´∀`)"],
+ t3:["……還在點我？先回到書上。","我就在這裡，不會跑掉。"],
+ t5:["再點下去，我要開始碎碎唸了。這一頁讀完了嗎？","小貓都比你專心，牠在睡覺。"],
+ t8:["……好吧，我認輸。讀完這一輪，我陪你玩小測驗，說好了。","拿你沒辦法。再撐一下，就一下下。(￣▽￣)"],
+ remind:["肩膀放鬆。","背打直一點。","喝口水，再繼續。","想到的事先記下來，等等再處理。"],
+ cat:["喵……（翻了個身）","牠睡得很熟，別吵牠。","（小貓伸了個懶腰，又睡著了）"],
+ note:["記下了，現在回到書上。"],
+ back:["好，重新開始。我們從眼前這一題接上。"]
+};
+const pick=k=>L[k][Math.floor(Math.random()*L[k].length)];
+let S;try{S=JSON.parse(localStorage.getItem('sr1'))}catch(e){}
+S=Object.assign({dur:25,snd:true,vol:.5,rem:15,log:{},notes:[],subject:'',task:''},S||{});
+const save=()=>{try{localStorage.setItem('sr1',JSON.stringify(S))}catch(e){}};
+let mode='idle',left=S.dur*60,end=0,pausedAt=0,focusSec=0,bt,lastTalk=0;
+const day=(d=new Date())=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+const fmt=s=>{s=Math.round(s/60);return s>=60?Math.floor(s/60)+'h '+s%60+'m':s+'m'};
+function say(t){clearTimeout(bt);$('btxt').textContent=t;$('bubble').classList.add('on');bt=setTimeout(()=>$('bubble').classList.remove('on'),4800)}
+function chime(f=660,d=.9){if(!S.snd)return;try{const c=chime.c||(chime.c=new (window.AudioContext||window.webkitAudioContext)());const o=c.createOscillator(),g=c.createGain();o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(.0001,c.currentTime);g.gain.exponentialRampToValueAtTime(Math.max(.001,S.vol*.4),c.currentTime+.05);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+d);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+d)}catch(e){}}
+function draw(){const m=Math.floor(left/60),s=left%60;$('time').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');$('arc').style.strokeDashoffset=289*(1-left/(S.dur*60));
+ $('status').textContent={idle:'準備開始',focus:S.task?'專注中：'+S.task:'專注讀書中…',pause:'已暫停',done:'本輪完成'}[mode];
+ $('bGo').textContent=mode==='focus'?'暫停':mode==='pause'?'繼續':'開始';
+ const t=S.log[day()]||0;let w=0;for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()-i);w+=S.log[day(d)]||0}
+ $('today').textContent=fmt(t);$('week').textContent=fmt(w);$('r1').textContent=fmt(t);$('r2').textContent=fmt(w)}
+function tick(){if(mode!=='focus')return;const r=Math.round((end-Date.now())/1000);const gain=left-Math.max(r,0);left=Math.max(r,0);
+ if(gain>0){S.log[day()]=(S.log[day()]||0)+gain;focusSec+=gain;if(S.rem>0&&focusSec>=S.rem*60){focusSec=0;say(pick('remind'))}save()}
+ if(left<=0){mode='done';chime(523,1.4);setTimeout(()=>chime(784,1.6),350);say(pick('done'));left=S.dur*60}draw()}
+setInterval(()=>{tick();if(mode==='pause'&&Date.now()-pausedAt>120000)$('bRefocus').style.display='block'},1000);
+document.addEventListener('visibilitychange',tick);
+$('bGo').onclick=()=>{if(mode==='focus'){tick();mode='pause';pausedAt=Date.now();say(pick('pause'))}else{if(mode==='done')left=S.dur*60;mode='focus';end=Date.now()+left*1000;$('bRefocus').style.display='none';chime(440,.5);say(pick('focus'))}draw()};
+$('bReset').onclick=()=>{mode='idle';left=S.dur*60;focusSec=0;$('bRefocus').style.display='none';draw()};
+$('bRefocus').onclick=()=>{$('bGo').onclick();say(pick('back'))};
+$('fold').onclick=()=>{const c=$('tcard').classList.toggle('compact');$('fold').textContent=c?'展開':'收合'};
+$('subject').value=S.subject;$('task').value=S.task;
+$('subject').oninput=e=>{S.subject=e.target.value;save()};$('task').oninput=e=>{S.task=e.target.value;save();draw()};
+let taps=0,tapT=0,cool=0;
+$('shen').onclick=()=>{const n=Date.now();if(n-tapT>4000)taps=0;tapT=n;taps++;$('shen').classList.remove('nudge');void $('shen').offsetWidth;$('shen').classList.add('nudge');
+ if(n-cool<700)return;cool=n;say(taps>=8?pick('t8'):taps>=5?pick('t5'):taps>=3?pick('t3'):pick(mode==='focus'?'focus':mode==='pause'?'pause':mode==='done'?'done':'idle'))};
+$('cat').onclick=()=>{const c=$('cat');c.classList.remove('stretch');void c.offsetWidth;c.classList.add('stretch');say(pick('cat'))};
+const open=id=>{['rec','set'].forEach(x=>$(x).classList.toggle('on',x===id&&!$(x).classList.contains('on')));draw();renderRec()};
+$('bRec').onclick=()=>open('rec');$('bSet').onclick=()=>open('set');
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{$('rec').classList.remove('on');$('set').classList.remove('on')});
+function renderRec(){const b=$('bars');b.innerHTML='';const v=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);v.push([d.getMonth()+1+'/'+d.getDate(),S.log[day(d)]||0])}
+ const mx=Math.max(...v.map(x=>x[1]),1);v.forEach(x=>{const e=document.createElement('div');e.innerHTML='<span style="height:'+Math.round(x[1]/mx*70)+'px"></span>'+x[0].replace('/','/');b.appendChild(e)});
+ $('notes').innerHTML=S.notes.length?S.notes.slice().reverse().map(n=>'<div class="note"></div>').join(''):'<div class="note">還沒有便條</div>';
+ [...$('notes').querySelectorAll('.note')].forEach((e,i)=>{if(S.notes.length)e.textContent=S.notes[S.notes.length-1-i]})}
+$('clrN').onclick=()=>{S.notes=[];save();renderRec()};
+$('bNote').onclick=()=>{$('pad').classList.add('on');$('nin').focus()};
+$('nX').onclick=()=>{$('pad').classList.remove('on');$('nin').value=''};
+$('nSave').onclick=()=>{const v=$('nin').value.trim();if(v){S.notes.push(v);save();say(pick('note'))}$('nX').onclick()};
+$('bSnd').onclick=()=>{S.snd=!S.snd;$('bSnd').textContent='音效 '+(S.snd?'開':'關');save();chime(587,.4)};
+$('bSnd').textContent='音效 '+(S.snd?'開':'關');
+$('vol').value=S.vol;$('vol').oninput=e=>{S.vol=+e.target.value;save()};
+$('rem').value=S.rem;$('rem').onchange=e=>{S.rem=+e.target.value;save()};
+$('dur').value=S.dur;$('dur').onchange=e=>{S.dur=+e.target.value;if(mode!=='focus'){left=S.dur*60}save();draw()};
+draw();setTimeout(()=>say(pick('idle')),900);
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
